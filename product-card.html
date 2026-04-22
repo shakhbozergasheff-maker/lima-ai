@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карточка товара — Аспирин 500 мг</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f2f5;--dark:#0f1623;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--purple:#8b5cf6;--red:#ef4444;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif}
+body{font-family:var(--sans);background:var(--bg);min-height:100vh;color:#0f1623}
+
+/* HEADER */
+.header{background:var(--dark);color:white;padding:0 32px}
+.breadcrumb{display:flex;align-items:center;gap:8px;padding:12px 0 0;opacity:.45;font-size:12px;letter-spacing:.06em}
+.breadcrumb .cur{color:#60a5fa;opacity:1}
+.hdr-main{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 0 0;flex-wrap:wrap;gap:16px}
+.drug-title{display:flex;align-items:center;gap:12px}
+.rx{background:#1e3a5f;border-radius:8px;padding:8px 14px;font-size:11px;font-weight:600;color:#60a5fa;letter-spacing:.08em}
+.drug-name{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.drug-meta{margin-top:6px;font-size:13px;opacity:.5;display:flex;gap:20px;flex-wrap:wrap}
+.drug-meta b{color:#93c5fd}
+.hdr-stats{display:flex;gap:24px;padding-bottom:4px}
+.stat{text-align:right}
+.stat-lbl{font-size:11px;opacity:.45;letter-spacing:.05em;margin-bottom:2px}
+.stat-val{font-size:18px;font-weight:700;font-family:var(--mono)}
+.tabs{display:flex;margin-top:20px}
+.tab-btn{background:none;border:none;cursor:pointer;padding:10px 20px;font-size:13px;font-weight:600;color:rgba(255,255,255,.4);border-bottom:2px solid transparent;transition:all .15s;font-family:var(--sans);white-space:nowrap}
+.tab-btn.active{color:white;border-bottom-color:#60a5fa}
+
+/* CONTENT */
+.content{padding:28px 32px}
+.pane{display:none}.pane.active{display:block}
+
+/* SUMMARY GRID */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.scard{background:white;border-radius:12px;padding:18px 20px;border-top:3px solid;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.scard .slbl{font-size:11px;color:#94a3b8;letter-spacing:.06em;font-weight:600;margin-bottom:6px}
+.scard .sval{font-size:24px;font-weight:700;font-family:var(--mono)}
+.scard .ssub{font-size:12px;color:#64748b;margin-top:2px}
+
+/* WHITE BOX */
+.wbox{background:white;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden;margin-bottom:16px}
+.bpad{padding:24px}
+.btitle{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.bsub{font-size:12px;color:#64748b;margin-top:3px}
+
+/* CHART */
+.chart-wrap{padding:20px 24px 0;border-bottom:1px solid #f1f5f9}
+.chart-lbl{font-size:12px;font-weight:600;color:#64748b;margin-bottom:12px;letter-spacing:.05em}
+.bars{display:flex;gap:6px;align-items:flex-end;height:60px;margin-bottom:8px}
+.bcol{flex:1}
+.bfill{width:100%;border-radius:3px 3px 0 0}
+.bfill.fact{background:var(--green);opacity:.85}
+.bfill.future{background:#e2e8f0}
+.bmonths{display:flex;gap:6px;padding-bottom:16px}
+.bmo{flex:1;text-align:center;font-size:10px;color:#94a3b8;font-weight:500}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#f8fafc}
+th{padding:10px 24px;text-align:right;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:10px 24px;text-align:right;border-top:1px solid #f1f5f9}
+td:first-child{text-align:left}
+tbody tr:nth-child(even){background:#fafafa}
+tfoot tr{border-top:2px solid #e2e8f0;background:#f8fafc}
+tfoot td{font-weight:700}
+
+.mono{font-family:var(--mono)}.fw6{font-weight:600}
+.c-dark{color:var(--dark)}.c-blue{color:#1e40af}.c-green{color:#065f46}
+
+/* EDITABLE */
+.editable{cursor:pointer;font-family:var(--mono);font-weight:600;padding:2px 6px;border-radius:4px;transition:background .1s;display:inline-block}
+.editable:hover{background:#eff6ff}
+.editable.eg{color:#065f46}.editable.eg:hover{background:#ecfdf5}
+.editable.em{color:#94a3b8;font-weight:400}
+.cell-inp{width:80px;text-align:right;border:1px solid var(--blue);border-radius:6px;padding:3px 8px;font-size:13px;font-family:var(--mono);outline:none}
+
+/* PCT */
+.pct-wrap{display:inline-flex;align-items:center;gap:6px}
+.pct-val{font-size:12px;font-weight:700;font-family:var(--mono)}
+.pct-bar{width:48px;height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;display:inline-block}
+.pct-fill{height:100%;border-radius:99px}
+
+/* DISTRIBUTION */
+.dist-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.dist-right{display:flex;gap:20px;align-items:center}
+.rem-lbl{font-size:11px;color:#94a3b8;letter-spacing:.05em;text-align:right}
+.rem-val{font-size:22px;font-weight:700;font-family:var(--mono);text-align:right}
+.rem-sub{font-size:11px;color:#94a3b8;text-align:right}
+.stack-bar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#f1f5f9;margin-bottom:10px}
+.stack-seg{transition:width .3s}
+.stack-legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#64748b}
+.ldot{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}
+.badge{font-weight:700;border-radius:20px;padding:2px 10px;font-size:12px;font-family:var(--mono)}
+.actions{display:flex;gap:4px;justify-content:center}
+.bico{border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;transition:background .1s}
+.bedit{background:#f1f5f9;color:#475569}.bedit:hover{background:#e2e8f0}
+.bdel{background:#fef2f2;color:var(--red)}.bdel:hover{background:#fee2e2}
+.bconfirm{background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;color:var(--red);font-weight:600}
+.bcancel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;color:#64748b}
+
+/* FORM */
+.form-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:20px;margin-bottom:20px}
+.form-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.fgroup label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;letter-spacing:.05em}
+.fgroup input{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-size:13px;font-family:var(--sans);outline:none;width:100%;color:var(--dark);transition:border-color .15s}
+.fgroup input:focus{border-color:var(--blue)}
+.fgroup input.mono-inp{font-family:var(--mono)}
+.form-hint{font-size:12px;color:#64748b;background:#eff6ff;border-radius:6px;padding:7px 12px;display:none;margin-bottom:14px}
+.form-hint b{color:#1d4ed8}
+.form-acts{display:flex;gap:8px}
+.btn-p{background:var(--dark);color:white;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.btn-p:disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.btn-s{background:none;border:1px solid #e2e8f0;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:#64748b;font-family:var(--sans)}
+.btn-add{background:var(--dark);color:white;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi-card{border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;background:#fafafa}
+.kpi-lbl{font-weight:600;color:var(--dark);font-size:14px}
+.kpi-unit{font-size:11px;color:#94a3b8;margin-top:3px}
+.kpi-val{cursor:pointer;background:#eff6ff;color:#1d4ed8;font-family:var(--mono);font-weight:700;font-size:24px;border-radius:8px;padding:6px 16px;min-width:60px;text-align:center;border:none;transition:background .15s}
+.kpi-val:hover{background:#dbeafe}
+.kpi-inp{width:60px;text-align:center;border:1px solid var(--blue);border-radius:8px;padding:6px 10px;font-size:20px;font-family:var(--mono);font-weight:700;outline:none}
+.kpi-ico{font-size:11px;color:#94a3b8}
+.prev-grid{display:flex;flex-wrap:wrap;gap:12px}
+.prev-card{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 16px;min-width:140px}
+.prev-lbl{font-size:11px;color:#166534;font-weight:600;margin-bottom:6px}
+.prev-val{font-family:var(--mono);font-size:22px;font-weight:700;color:#15803d}
+.prev-formula{font-size:10px;color:#86efac;margin-top:2px}
+
+/* ALERTS */
+.alert{border-radius:10px;padding:14px 18px;font-size:13px;display:flex;gap:10px;align-items:flex-start;margin-top:16px}
+.alert-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.alert-danger{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:#94a3b8}
+.empty-ico{font-size:40px;margin-bottom:12px}
+.empty-ttl{font-weight:600;color:#64748b;font-size:14px;margin-bottom:6px}
+
+@media(max-width:768px){
+  .header{padding:0 16px}.content{padding:16px}
+  .sgrid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr}
+  .hdr-stats{flex-wrap:wrap;gap:12px}
+  th,td{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="breadcrumb">
+    <span>ПЛАНИРОВАНИЕ</span><span>›</span><span>ПРЕПАРАТЫ</span><span>›</span>
+    <span class="cur">АСПИРИН 500МГ</span>
+  </div>
+  <div class="hdr-main">
+    <div>
+      <div class="drug-title">
+        <span class="rx">RX</span>
+        <h1 class="drug-name">Аспирин 500 мг</h1>
+      </div>
+      <div class="drug-meta">
+        <span>Завод: <b>Bayer AG</b></span>
+        <span>Артикул: <b>ASP-500-TAB</b></span>
+        <span>МНН: <b>Ацетилсалициловая кислота</b></span>
+      </div>
+    </div>
+    <div class="hdr-stats">
+      <div class="stat"><div class="stat-lbl">ДОГОВОР С ЗАВОДОМ</div><div class="stat-val" style="color:#60a5fa">34 500 упак</div></div>
+      <div class="stat"><div class="stat-lbl">БАЗОВАЯ ЦЕНА</div><div class="stat-val" style="color:#34d399">38 500 сум</div></div>
+      <div class="stat"><div class="stat-lbl">РАСПРЕДЕЛЕНО</div><div class="stat-val" id="hdr-alloc" style="color:#fbbf24">—</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="plan">📅 Годовой план</button>
+    <button class="tab-btn" data-tab="dist">🏢 Распределение по компаниям</button>
+    <button class="tab-btn" data-tab="kpi">⚡ KPI-коэффициенты</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- PLAN -->
+  <div class="pane active" id="pane-plan">
+    <div class="sgrid">
+      <div class="scard" style="border-color:#3b82f6"><div class="slbl">ВСЕГО ПЛАН (ГОД)</div><div class="sval" id="s-plan">—</div><div class="ssub">упаковок</div></div>
+      <div class="scard" style="border-color:#10b981"><div class="slbl">ФАКТ (ВЫПОЛНЕНО)</div><div class="sval" id="s-fact">—</div><div class="ssub" id="s-pct">—</div></div>
+      <div class="scard" style="border-color:#f59e0b"><div class="slbl">НЕРАСПРЕДЕЛЕНО</div><div class="sval" id="s-ua">—</div><div class="ssub">упак. без компании</div></div>
+      <div class="scard" style="border-color:#8b5cf6"><div class="slbl">ВЫРУЧКА (ПЛАН)</div><div class="sval" id="s-rev">—</div><div class="ssub">сумов</div></div>
+    </div>
+    <div class="wbox">
+      <div class="chart-wrap">
+        <div class="chart-lbl">ДИНАМИКА ПО МЕСЯЦАМ</div>
+        <div class="bars" id="chart-bars"></div>
+        <div class="bmonths" id="chart-months"></div>
+      </div>
+      <table>
+        <thead><tr><th style="text-align:left">МЕСЯЦ</th><th>ПЛАН (упак)</th><th>ФАКТ (упак)</th><th>ВЫПОЛНЕНИЕ</th><th>ВЫРУЧКА (план)</th></tr></thead>
+        <tbody id="plan-tbody"></tbody>
+        <tfoot><tr>
+          <td class="c-dark">ИТОГО</td>
+          <td class="mono c-blue" id="ft-plan">—</td>
+          <td class="mono c-green" id="ft-fact">—</td>
+          <td class="mono" id="ft-pct">—</td>
+          <td class="mono" style="color:#475569" id="ft-rev">—</td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- DISTRIBUTION -->
+  <div class="pane" id="pane-dist">
+    <div class="wbox bpad">
+      <div class="dist-hdr">
+        <div><div class="btitle">Компании холдинга</div><div class="bsub">Добавьте компании и укажите объём упаковок для каждой</div></div>
+        <div class="dist-right">
+          <div><div class="rem-lbl">ОСТАТОК</div><div class="rem-val" id="rem-val">—</div><div class="rem-sub" id="rem-sub">—</div></div>
+          <button class="btn-add" id="btn-add">+ Добавить компанию</button>
+        </div>
+      </div>
+
+      <div id="stack-wrap" style="display:none">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:6px">
+          <span id="stack-l">—</span><span id="stack-r">—</span>
+        </div>
+        <div class="stack-bar" id="stack-bar"></div>
+        <div class="stack-legend" id="stack-leg"></div>
+      </div>
+
+      <div class="form-box" id="cform" style="display:none">
+        <div class="form-title" id="form-title">➕ Новая компания</div>
+        <div class="form-grid">
+          <div class="fgroup"><label>НАЗВАНИЕ *</label><input type="text" id="f-name" placeholder="Например: Pharma Uz North"></div>
+          <div class="fgroup"><label>РЕГИОН</label><input type="text" id="f-region" placeholder="Ташкент"></div>
+          <div class="fgroup"><label>ОБЪЁМ (упак) *</label><input type="number" id="f-vol" placeholder="10000" class="mono-inp"></div>
+        </div>
+        <div class="form-hint" id="form-hint"></div>
+        <div class="form-acts">
+          <button class="btn-p" id="btn-save" disabled>Добавить</button>
+          <button class="btn-s" id="btn-cancel">Отмена</button>
+        </div>
+      </div>
+
+      <div class="empty" id="comp-empty">
+        <div class="empty-ico">🏢</div>
+        <div class="empty-ttl">Компании не добавлены</div>
+        <div>Нажмите «+ Добавить компанию», чтобы начать</div>
+      </div>
+
+      <table id="comp-table" style="display:none">
+        <thead><tr>
+          <th style="text-align:left">КОМПАНИЯ</th>
+          <th style="text-align:left">РЕГИОН</th>
+          <th>ОБЪЁМ (упак)</th><th>ДОЛЯ</th><th>ВЫРУЧКА (план)</th>
+          <th style="text-align:center">—</th>
+        </tr></thead>
+        <tbody id="comp-tbody"></tbody>
+        <tfoot><tr>
+          <td colspan="2" class="c-dark" style="text-align:left">ИТОГО</td>
+          <td class="mono" id="cft-vol">—</td>
+          <td class="mono">100%</td>
+          <td class="mono" style="color:#475569" id="cft-rev">—</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <div id="dist-alert"></div>
+  </div>
+
+  <!-- KPI -->
+  <div class="pane" id="pane-kpi">
+    <div class="wbox bpad" style="margin-bottom:20px">
+      <div class="btitle">KPI-коэффициенты активности</div>
+      <p style="font-size:12px;color:#64748b;margin:4px 0 24px">Сколько активностей требуется на каждые 100 упаковок плана. Нажмите на число, чтобы изменить.</p>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+    <div class="wbox bpad">
+      <div class="btitle">Пример расчёта для представителя</div>
+      <p style="font-size:12px;color:#64748b;margin:4px 0 16px">Если план представителя = <b>360 упак/мес</b>:</p>
+      <div class="prev-grid" id="kpi-prev"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BP = 38500;
+const COLORS = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#f97316','#84cc16'];
+const clr = i => COLORS[i % COLORS.length];
+const fmt = n => n.toLocaleString('ru');
+
+let planData = [
+  {m:'Янв',p:2800,f:2650},{m:'Фев',p:2800,f:2900},{m:'Мар',p:3000,f:3100},
+  {m:'Апр',p:3200,f:null},{m:'Май',p:3200,f:null},{m:'Июн',p:3000,f:null},
+  {m:'Июл',p:2500,f:null},{m:'Авг',p:2500,f:null},{m:'Сен',p:2800,f:null},
+  {m:'Окт',p:3000,f:null},{m:'Ноя',p:3200,f:null},{m:'Дек',p:3500,f:null},
+];
+let companies = [
+  {id:1,name:'Pharma Uz North',region:'Ташкент',vol:12000},
+  {id:2,name:'MedDistrib South',region:'Самарканд',vol:9500},
+  {id:3,name:'HealthTrade East',region:'Фергана',vol:8000},
+  {id:4,name:'Vita Pharma West',region:'Бухара',vol:5000},
+];
+let kpi = [
+  {key:'doc',label:'Визиты к врачам',unit:'визит / 100 упак',val:8},
+  {key:'pha',label:'Визиты в аптеки',unit:'визит / 100 упак',val:5},
+  {key:'cir',label:'Фарм. кружки',unit:'кружок / 100 упак',val:2},
+  {key:'pre',label:'Презентации',unit:'презент / 100 упак',val:3},
+];
+let editId = null, delId = null, nextId = 10;
+
+const tPlan = () => planData.reduce((s,m)=>s+(m.p||0),0);
+const tFact = () => planData.reduce((s,m)=>s+(m.f||0),0);
+const tVol  = () => companies.reduce((s,c)=>s+(c.vol||0),0);
+const ua    = () => tPlan() - tVol();
+
+// ── TABS
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('pane-'+b.dataset.tab).classList.add('active');
+  });
+});
+
+// ── PLAN
+function renderPlan() {
+  const tp=tPlan(), tf=tFact(), u=ua();
+  const maxP = Math.max(...planData.map(m=>m.p||0));
+
+  document.getElementById('s-plan').textContent = fmt(tp);
+  document.getElementById('s-fact').textContent = fmt(tf);
+  document.getElementById('s-pct').textContent  = Math.round(tf/tp*100)+'% от плана';
+  document.getElementById('s-ua').textContent   = fmt(Math.abs(u));
+  document.getElementById('s-rev').textContent  = Math.round(tp*BP/1000000)+' млн';
+  document.getElementById('hdr-alloc').textContent = fmt(tVol())+' упак';
+
+  // Chart
+  const bEl = document.getElementById('chart-bars');
+  const mEl = document.getElementById('chart-months');
+  bEl.innerHTML = ''; mEl.innerHTML = '';
+  planData.forEach(row => {
+    const col = document.createElement('div'); col.className = 'bcol';
+    const fill = document.createElement('div');
+    fill.className = 'bfill ' + (row.f !== null ? 'fact' : 'future');
+    fill.style.height = Math.round(((row.f??row.p)/maxP)*52)+'px';
+    col.appendChild(fill); bEl.appendChild(col);
+    const mo = document.createElement('div'); mo.className = 'bmo'; mo.textContent = row.m;
+    mEl.appendChild(mo);
+  });
+
+  // Table
+  const tb = document.getElementById('plan-tbody'); tb.innerHTML = '';
+  planData.forEach((row, i) => {
+    const pct = row.f ? Math.round(row.f/row.p*100) : null;
+    const pc = pct>=100?'#059669':pct>=85?'#d97706':'#dc2626';
+    const pb = pct>=100?'#10b981':pct>=85?'#f59e0b':'#ef4444';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="fw6 c-dark">${row.m}</td>
+      <td><span class="editable c-blue" data-i="${i}" data-f="p">${row.p?.toLocaleString()??'—'} ✎</span></td>
+      <td><span class="editable ${row.f?'eg':'em'}" data-i="${i}" data-f="f">${row.f?.toLocaleString()??'—'} ${row.f!==null?'✎':'+'}</span></td>
+      <td>${pct!==null?`<span class="pct-wrap"><span class="pct-val" style="color:${pc}">${pct}%</span><span class="pct-bar"><span class="pct-fill" style="width:${Math.min(pct,100)}%;background:${pb}"></span></span></span>`:'<span style="color:#cbd5e1;font-size:12px">ожидается</span>'}</td>
+      <td class="mono" style="color:#475569;font-size:12px">${Math.round(row.p*BP/1000000)} млн сум</td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  document.getElementById('ft-plan').textContent = fmt(tp);
+  document.getElementById('ft-fact').textContent = fmt(tf);
+  document.getElementById('ft-pct').textContent  = Math.round(tf/tp*100)+'%';
+  document.getElementById('ft-rev').textContent  = Math.round(tp*BP/1000000)+' млн сум';
+
+  tb.querySelectorAll('.editable').forEach(el => {
+    el.addEventListener('click', function() {
+      const idx=+this.dataset.i, field=this.dataset.f;
+      const cur = planData[idx][field] ?? '';
+      const inp = document.createElement('input'); inp.className='cell-inp'; inp.value=cur;
+      this.replaceWith(inp); inp.focus();
+      const save = () => { planData[idx][field] = inp.value===''?null:Number(inp.value); renderPlan(); renderDist(); };
+      inp.addEventListener('blur', save);
+      inp.addEventListener('keydown', e => { if(e.key==='Enter') inp.blur(); });
+    });
+  });
+}
+
+// ── DISTRIBUTION
+function renderDist() {
+  const tp=tPlan(), tv=tVol(), u=ua();
+  const remV = document.getElementById('rem-val');
+  remV.textContent = (u>0?'+':'')+fmt(u)+' упак';
+  remV.style.color = u>0?'#f59e0b':u<0?'#ef4444':'#10b981';
+  document.getElementById('rem-sub').textContent = 'из '+fmt(tp)+' план';
+
+  // Stack bar
+  const sw = document.getElementById('stack-wrap');
+  if (companies.length>0 && tp>0) {
+    sw.style.display='block';
+    document.getElementById('stack-l').textContent = 'Распределено: '+fmt(tv)+' упак';
+    document.getElementById('stack-r').textContent = 'План: '+fmt(tp)+' упак';
+    const bar=document.getElementById('stack-bar'); bar.innerHTML='';
+    const leg=document.getElementById('stack-leg'); leg.innerHTML='';
+    companies.forEach((c,i)=>{
+      const seg=document.createElement('div'); seg.className='stack-seg';
+      seg.style.width=Math.min((c.vol/tp)*100,100)+'%';
+      seg.style.background=clr(i); seg.style.minWidth=c.vol>0?'2px':'0';
+      seg.title=c.name+': '+fmt(c.vol); bar.appendChild(seg);
+      const li=document.createElement('div'); li.className='legend-item';
+      li.innerHTML=`<span class="ldot" style="background:${clr(i)}"></span>${c.name} — ${Math.round(c.vol/tp*100)}%`;
+      leg.appendChild(li);
+    });
+  } else sw.style.display='none';
+
+  // Table / empty
+  const empty=document.getElementById('comp-empty'), table=document.getElementById('comp-table');
+  if (companies.length===0) { empty.style.display=''; table.style.display='none'; }
+  else {
+    empty.style.display='none'; table.style.display='';
+    const tb=document.getElementById('comp-tbody'); tb.innerHTML='';
+    companies.forEach((c,i)=>{
+      const isC = delId===c.id;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${clr(i)};display:inline-block;flex-shrink:0"></span><span class="fw6 c-dark">${c.name}</span></div></td>
+        <td style="text-align:left;color:#475569">${c.region||'<span style="color:#cbd5e1">—</span>'}</td>
+        <td class="mono fw6" style="color:${clr(i)}">${fmt(c.vol)}</td>
+        <td><span class="badge" style="background:${clr(i)}18;color:${clr(i)}">${tp>0?Math.round(c.vol/tp*100):0}%</span></td>
+        <td class="mono" style="color:#475569;font-size:12px">${Math.round(c.vol*BP/1000000)} млн сум</td>
+        <td><div class="actions">
+          <button class="bico bedit" data-act="edit" data-id="${c.id}">✎</button>
+          ${isC
+            ?`<button class="bconfirm" data-act="del-ok" data-id="${c.id}">Удалить</button><button class="bcancel" data-act="del-no">Нет</button>`
+            :`<button class="bico bdel" data-act="del" data-id="${c.id}">✕</button>`}
+        </div></td>
+      `;
+      tb.appendChild(tr);
+    });
+    document.getElementById('cft-vol').textContent = fmt(tv);
+    document.getElementById('cft-rev').textContent = Math.round(tv*BP/1000000)+' млн сум';
+  }
+
+  // Alert
+  const al=document.getElementById('dist-alert');
+  if (u>0) al.innerHTML=`<div class="alert alert-warn"><span>⚠️</span><span>Нераспределено <b>${fmt(u)} упак.</b> Добавьте компании или увеличьте объём.</span></div>`;
+  else if (u<0) al.innerHTML=`<div class="alert alert-danger"><span>🚨</span><span>Превышение на <b>${fmt(Math.abs(u))} упак.</b> Уменьшите объём компаний.</span></div>`;
+  else if (companies.length>0) al.innerHTML=`<div class="alert alert-success"><span>✅</span><span>Весь объём распределён. Можно переходить к планам представителей.</span></div>`;
+  else al.innerHTML='';
+
+  document.getElementById('hdr-alloc').textContent = fmt(tv)+' упак';
+}
+
+// Form logic
+function openForm(mode, c) {
+  editId = mode==='new' ? 'new' : c.id;
+  document.getElementById('form-title').textContent = mode==='new' ? '➕ Новая компания' : '✎ Редактировать';
+  document.getElementById('f-name').value = c?c.name:'';
+  document.getElementById('f-region').value = c?c.region:'';
+  document.getElementById('f-vol').value = c?c.vol:'';
+  document.getElementById('btn-save').textContent = mode==='new' ? 'Добавить' : 'Сохранить';
+  document.getElementById('cform').style.display='';
+  updateHint();
+}
+function closeForm() { editId=null; document.getElementById('cform').style.display='none'; }
+
+function updateHint() {
+  const vol=Number(document.getElementById('f-vol').value);
+  const name=document.getElementById('f-name').value.trim();
+  const hint=document.getElementById('form-hint');
+  const tp=tPlan();
+  if (vol&&tp>0) {
+    hint.style.display='block';
+    hint.innerHTML=`Доля от плана: <b>${Math.round(vol/tp*100)}%</b> &nbsp;·&nbsp; Выручка: <b>${Math.round(vol*BP/1000000)} млн сум</b>`;
+  } else hint.style.display='none';
+  document.getElementById('btn-save').disabled = !(name&&vol);
+}
+
+document.getElementById('btn-add').addEventListener('click',()=>openForm('new',null));
+document.getElementById('btn-cancel').addEventListener('click',closeForm);
+document.getElementById('f-name').addEventListener('input',updateHint);
+document.getElementById('f-vol').addEventListener('input',updateHint);
+document.getElementById('btn-save').addEventListener('click',()=>{
+  const name=document.getElementById('f-name').value.trim();
+  const region=document.getElementById('f-region').value.trim();
+  const vol=Number(document.getElementById('f-vol').value);
+  if(!name||!vol) return;
+  if(editId==='new') companies.push({id:nextId++,name,region,vol});
+  else companies=companies.map(c=>c.id===editId?{...c,name,region,vol}:c);
+  closeForm(); renderDist(); renderPlan();
+});
+
+document.getElementById('comp-tbody').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]'); if(!btn) return;
+  const act=btn.dataset.act, id=+btn.dataset.id;
+  if(act==='edit') { const c=companies.find(x=>x.id===id); openForm('edit',c); }
+  else if(act==='del') { delId=id; renderDist(); }
+  else if(act==='del-ok') { companies=companies.filter(c=>c.id!==id); delId=null; renderDist(); renderPlan(); }
+  else if(act==='del-no') { delId=null; renderDist(); }
+});
+
+// ── KPI
+function renderKpi() {
+  const grid=document.getElementById('kpi-grid'); grid.innerHTML='';
+  kpi.forEach((item,i)=>{
+    const card=document.createElement('div'); card.className='kpi-card';
+    card.innerHTML=`
+      <div><div class="kpi-lbl">${item.label}</div><div class="kpi-unit">${item.unit}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="kpi-val" data-ki="${i}">${item.val}</button>
+        <span class="kpi-ico">✎</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.kpi-val').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      const idx=+this.dataset.ki;
+      const inp=document.createElement('input'); inp.className='kpi-inp'; inp.type='number'; inp.value=kpi[idx].val;
+      this.replaceWith(inp); inp.focus();
+      const save=()=>{ const v=Number(inp.value); if(v>0) kpi[idx].val=v; renderKpi(); };
+      inp.addEventListener('blur',save);
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter') inp.blur(); });
+    });
+  });
+
+  const prev=document.getElementById('kpi-prev'); prev.innerHTML='';
+  kpi.forEach(item=>{
+    const r=Math.round(360/100*item.val);
+    const card=document.createElement('div'); card.className='prev-card';
+    card.innerHTML=`<div class="prev-lbl">${item.label}</div><div class="prev-val">${r}</div><div class="prev-formula">360 × ${item.val} / 100</div>`;
+    prev.appendChild(card);
+  });
+}
+
+// ── INIT
+renderPlan(); renderDist(); renderKpi();
+</script>
+</body>
+</html>
